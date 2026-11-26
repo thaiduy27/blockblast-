@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
-#include <direct.h>
+
 #include <io.h>
 
 using namespace std;
