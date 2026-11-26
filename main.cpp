@@ -10,8 +10,6 @@
 #include <vector>
 #include <iostream>
 
-#include <io.h>
-
 using namespace std;
 
 const int WINDOW_W = 640;
@@ -169,17 +167,16 @@ SDL_Texture* loadTextureSafe(SDL_Renderer* renderer, const string& relPath) {
     }
 
     string errMsg = "Khong tai duoc: " + relPath + "\nIMG_GetError: " + string(IMG_GetError());
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Loi tai anh", errMsg.c_str(), nullptr);
-    return nullptr;
+    cerr << "LOI TAI ANH: " << relPath
+     << " | " << IMG_GetError() << endl;
+
+return nullptr;
 }
 
 
 void initAssets(SDL_Renderer* renderer, AssetPack& assets) {
     assets.bg = loadTextureSafe(renderer, "assets/images/bg.png");
-    assets.startBg = loadTextureSafe(
-    renderer,
-    "E:/BlockBlast/Blockblast/bin/Debug/assets/images/start_bg.png"
-);
+    assets.startBg = loadTextureSafe(renderer, "assets/images/start_bg.png");
     assets.pauseBg = loadTextureSafe(renderer, "assets/images/pause_bg.png");
     assets.gameOverBg = loadTextureSafe(renderer, "assets/images/gameover_bg.png");
 
@@ -201,9 +198,24 @@ void initAssets(SDL_Renderer* renderer, AssetPack& assets) {
         assets.sfxPlace = Mix_LoadWAV("assets/sounds/place.wav");
         assets.sfxClear = Mix_LoadWAV("assets/sounds/clear.wav");
         assets.sfxGameOver = Mix_LoadWAV("assets/sounds/gameover.wav");
-        assets.bgm = Mix_LoadMUS(
-    "E:/BlockBlast/Blockblast/bin/Debug/assets/sounds/bgm.mp3"
-);
+        char* basePath = SDL_GetBasePath();
+
+std::string bgmPath;
+
+if (basePath != nullptr) {
+    bgmPath = std::string(basePath) + "assets/sounds/bgm.mp3";
+    SDL_free(basePath);
+}
+else {
+    bgmPath = "assets/sounds/bgm.mp3";
+}
+
+assets.bgm = Mix_LoadMUS(bgmPath.c_str());
+
+if (assets.bgm == nullptr) {
+    SDL_Log("Cannot load BGM: %s", Mix_GetError());
+    SDL_Log("Tried path: %s", bgmPath.c_str());
+}
         if (!assets.bgm) {
     cout << "LOI NHAC: " << Mix_GetError() << endl;
 }
